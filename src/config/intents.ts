@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconCalendarCheck, IconCalendarPlus } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,8 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/buchung-bestaetigen-oder-absagen', label: { de: 'Buchung bestätigen oder absagen', en: 'Confirm or cancel booking' }, icon: IconCalendarCheck, description: 'Angefragte Buchung bestätigen oder absagen; bei Absage wird der Termin wieder frei' },
+  { path: '/intents/freie-termine-anlegen', label: { de: 'Freie Termine anlegen', en: 'Create free slots' }, icon: IconCalendarPlus, description: 'Freie Termine der Woche je Therapeutin mit Datum, Uhrzeit, Dauer und Behandlungsart anlegen' },
   // </custom:intents>
 ];
 
@@ -52,7 +55,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

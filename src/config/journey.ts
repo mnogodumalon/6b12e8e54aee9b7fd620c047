@@ -32,7 +32,6 @@ export interface OccupancyRule {
 export const OCCUPANCY: Partial<Record<EntityKey, OccupancyRule>> = {
   // <custom:occupancy>
   // decided by the plan (its no_overlap checks) — generator-owned, the build agent's decision is ignored
-  freie_termine: { from: 'termin_beginn', to: 'termin_beginn', resource: 'therapeutin', statusField: 'status', freeKeys: [] },
   // </custom:occupancy>
 };
 

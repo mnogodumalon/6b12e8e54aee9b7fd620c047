@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "termin-buchen",
+      "component": "designed/TerminBuchen",
+      "title": "Termin buchen",
+      "endpoints": [
+        {
+          "entity": "freie_termine",
+          "op": "list",
+          "fields": [
+            "termin_beginn",
+            "therapeutin",
+            "dauer",
+            "behandlungsart",
+            "status"
+          ],
+          "scope": "r.v_status == 'frei' and r.v_termin_beginn > now()",
+          "scope_description": "Status ist „Frei“ und Datum und Uhrzeit nach jetzt"
+        },
+        {
+          "entity": "buchungen",
+          "op": "list",
+          "fields": [
+            "termin",
+            "buchungsstatus"
+          ],
+          "purpose": "availability",
+          "availability_fields": [
+            "termin",
+            "buchungsstatus"
+          ],
+          "max_records": 500
+        },
+        {
+          "entity": "buchungen",
+          "op": "create",
+          "fields": [
+            "termin",
+            "vorname",
+            "nachname",
+            "geburtsdatum",
+            "telefon",
+            "email",
+            "hat_verordnung",
+            "verordnung_datei",
+            "krankenkasse",
+            "beschwerden"
+          ],
+          "preset_fields": {
+            "buchungsstatus": "angefragt"
+          },
+          "chosen": [
+            "termin"
+          ],
+          "typed": [
+            "vorname",
+            "geburtsdatum",
+            "telefon",
+            "email",
+            "hat_verordnung",
+            "verordnung_datei",
+            "krankenkasse",
+            "beschwerden"
+          ]
+        }
+      ]
+    }
+  ]
+}
