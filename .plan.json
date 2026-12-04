@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Neupatienten buchen online ohne Login einen ersten Termin. Die Praxis legt jede Woche freie Termine je Therapeutin mit Datum, Uhrzeit, Dauer (30 oder 60 Minuten) und Behandlungsart an. Auf der Webseite erscheinen nur freie Termine, nach Tag gruppiert und nach Behandlungsart wählbar. Ein vergebener Termin ist nicht mehr buchbar. Beim Buchen gibt der Patient Name, Geburtsdatum, Telefon, E-Mail, Beschwerden und an, ob er eine ärztliche Verordnung hat. Mit Verordnung lädt er ein Foto oder PDF hoch und wählt die Krankenkasse, ohne Verordnung sieht er den Hinweis auf Selbstzahler-Behandlung. Intern sieht das Team die Buchungen pro Therapeutin im Kalender und bestätigt oder sagt sie ab.",
+    "outside_users": [
+      {
+        "who": "Neupatienten",
+        "does": "wählen einen freien Termin nach Behandlungsart und buchen ihn mit ihren Angaben und ggf. der Verordnung"
+      }
+    ],
+    "roles": [
+      "Praxisteam",
+      "Therapeutin"
+    ],
+    "main_tasks": [
+      "Freie Termine anlegen",
+      "Buchungen im Kalender pro Therapeutin prüfen",
+      "Buchungen bestätigen oder absagen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Praxisteam",
+        "role": "datenverarbeitung",
+        "apps": [
+          "freie_termine",
+          "buchungen"
+        ]
+      },
+      {
+        "persona": "Therapeutin",
+        "role": "standard",
+        "apps": [
+          "freie_termine",
+          "buchungen"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "buchung-bestaetigen-oder-absagen",
+      "label": {
+        "de": "Buchung bestätigen oder absagen",
+        "en": "Confirm or cancel booking"
+      },
+      "description": "Das Praxisteam prüft eine angefragte Buchung und bestätigt sie oder sagt sie ab. Bei einer Absage wird der Termin wieder frei.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "buchungsstatus": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "freie_termine",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:frei"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-bestaetigen-oder-absagen` — Buchung bestätigen oder absagen\nDas Praxisteam prüft eine angefragte Buchung und bestätigt sie oder sagt sie ab. Bei einer Absage wird der Termin wieder frei.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungBestaetigenOderAbsagenFlow } from '@/lib/journey/flows/BuchungBestaetigenOderAbsagen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. This flow CHANGES a record of `freie_termine`: `{...flow.picks.freie_termine.select} {...flow.pick('freie_termine')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Buchungsanfrage aus der Liste der angefragten Buchungen wählen\n2. Angaben, Beschwerden und Verordnung prüfen\n3. Buchung bestätigen oder absagen\n4. Bei Absage den Termin wieder auf frei setzen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `buchungsstatus`: the user enters it (bind it through the layer: form.field/…)\n- updates `freie_termine`:\n    - `status`: fixed value `frei` — set it in the plan step's values, never ask\n\n## Reads\n- `buchungen` columns termin, vorname, nachname, telefon, email, hat_verordnung, verordnung_datei, krankenkasse, beschwerden, buchungsstatus\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Entscheidung zurücknehmen“ sets buchungsstatus=angefragt\n- shows: `buchungen.buchungsstatus`, `freie_termine.status`\n\n## Never write these — another flow or a tool owns them\n- `freie_termine.therapeutin` (owner: intent `freie-termine-anlegen`)\n- `freie_termine.termin_beginn` (owner: intent `freie-termine-anlegen`)\n- `freie_termine.dauer` (owner: intent `freie-termine-anlegen`)\n- `freie_termine.behandlungsart` (owner: intent `freie-termine-anlegen`)\n"
+    },
+    {
+      "slug": "freie-termine-anlegen",
+      "label": {
+        "de": "Freie Termine anlegen",
+        "en": "Create free slots"
+      },
+      "description": "Das Praxisteam legt die freien Termine der Woche an, je Therapeutin mit Datum, Uhrzeit, Dauer und Behandlungsart.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "freie_termine",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "therapeutin": "user",
+            "termin_beginn": "user",
+            "dauer": "user",
+            "behandlungsart": "user",
+            "status": "fixed:frei"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `freie-termine-anlegen` — Freie Termine anlegen\nDas Praxisteam legt die freien Termine der Woche an, je Therapeutin mit Datum, Uhrzeit, Dauer und Behandlungsart.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFreieTermineAnlegenFlow } from '@/lib/journey/flows/FreieTermineAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Therapeutin wählen\n2. Mehrere Termine mit Datum und Uhrzeit erfassen\n3. Dauer und Behandlungsart je Termin angeben\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `freie_termine` — SEVERAL per run: `flow.lists.freie_termine` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.freie_termine}>` on their own step; the plan creates one record per entry:\n    - `therapeutin`: the user enters it (bind it through the layer: form.field/…)\n    - `termin_beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `dauer`: the user enters it (bind it through the layer: form.field/…)\n    - `behandlungsart`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `frei` — set it in the plan step's values, never ask\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- no_overlap (from=`freie_termine.termin_beginn`, to=`freie_termine.termin_beginn`, resource=`freie_termine.therapeutin`, status=`freie_termine.status`, free=``) — message: „Diese Therapeutin hat zu dieser Zeit bereits einen Termin.“\n\n## Success page\n- shows: `freie_termine.termin_beginn`, `freie_termine.therapeutin`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.buchungsstatus` (owner: intent `buchung-bestaetigen-oder-absagen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "termin-buchen",
+      "purpose": "Neupatienten sehen die noch freien Termine nach Tag gruppiert, filtern nach Behandlungsart und buchen einen Termin ohne Login. Nur freie Termine sind sichtbar und buchbar, vergebene verschwinden aus der Liste. Mit ärztlicher Verordnung laden sie ein Foto oder PDF hoch und wählen die Krankenkasse; ohne Verordnung erscheint der Hinweis, dass es dann eine Selbstzahler-Behandlung ist. Die Beschwerden sind Pflicht.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "freie_termine",
+          "columns": [
+            "termin_beginn",
+            "therapeutin",
+            "dauer",
+            "behandlungsart",
+            "status"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "frei"
+              },
+              {
+                "field": "termin_beginn",
+                "op": "gt",
+                "value": {
+                  "rel": "now"
+                }
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "buchungen",
+          "fields": {
+            "termin": "picked",
+            "vorname": "user",
+            "nachname": "user",
+            "geburtsdatum": "user",
+            "telefon": "user",
+            "email": "user",
+            "hat_verordnung": "user",
+            "verordnung_datei": "user",
+            "krankenkasse": "user",
+            "beschwerden": "user"
+          },
+          "fixed": {
+            "buchungsstatus": "angefragt"
+          },
+          "multiple": false,
+          "show_when": [
+            {
+              "field": "verordnung_datei",
+              "when": "hat_verordnung",
+              "values": [
+                "true"
+              ],
+              "op": "in",
+              "unheld": ""
+            },
+            {
+              "field": "krankenkasse",
+              "when": "hat_verordnung",
+              "values": [
+                "true"
+              ],
+              "op": "in",
+              "unheld": ""
+            }
+          ],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "buchungen",
+        "fields": [
+          {
+            "key": "vorname",
+            "required": true
+          },
+          {
+            "key": "nachname",
+            "required": true
+          },
+          {
+            "key": "geburtsdatum",
+            "required": true
+          },
+          {
+            "key": "telefon",
+            "required": true
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "hat_verordnung",
+            "required": false
+          },
+          {
+            "key": "verordnung_datei",
+            "required": false,
+            "when": {
+              "field": "hat_verordnung",
+              "values": [
+                "true"
+              ],
+              "op": "in"
+            }
+          },
+          {
+            "key": "krankenkasse",
+            "required": false,
+            "when": {
+              "field": "hat_verordnung",
+              "values": [
+                "true"
+              ],
+              "op": "in"
+            }
+          },
+          {
+            "key": "beschwerden",
+            "required": true
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "termin",
+        "subject": {
+          "entity": "freie_termine",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [
+            {
+              "field": "status",
+              "value": "frei"
+            }
+          ],
+          "maxRecords": null,
+          "title": "termin_beginn",
+          "body": [
+            "therapeutin",
+            "dauer",
+            "behandlungsart"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "freie_termine": [
+            "status"
+          ],
+          "buchungen": [
+            "buchungsstatus"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "choices": [
+          {
+            "id": "slot",
+            "on": {
+              "part": "main",
+              "field": "termin"
+            },
+            "source": {
+              "kind": "shown"
+            },
+            "taken": {
+              "entity": "buchungen",
+              "per": null,
+              "keys": [
+                "termin"
+              ],
+              "free": {
+                "statusField": "buchungsstatus",
+                "freeKeys": [
+                  "abgesagt"
+                ]
+              },
+              "skip": null
+            },
+            "max": {
+              "each": 1,
+              "stock": null,
+              "perSend": null
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `termin-buchen`\nNeupatienten sehen die noch freien Termine nach Tag gruppiert, filtern nach Behandlungsart und buchen einen Termin ohne Login. Nur freie Termine sind sichtbar und buchbar, vergebene verschwinden aus der Liste. Mit ärztlicher Verordnung laden sie ein Foto oder PDF hoch und wählen die Krankenkasse; ohne Verordnung erscheint der Hinweis, dass es dann eine Selbstzahler-Behandlung ist. Die Beschwerden sind Pflicht.\n\n## Lists (declare exactly these in the surface)\n- `freie_termine`: columns `termin_beginn`, `therapeutin`, `dauer`, `behandlungsart`, `status`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"status\", \"op\": \"eq\", \"value\": \"frei\"}, {\"field\": \"termin_beginn\", \"op\": \"gt\", \"value\": {\"rel\": \"now\"}}]}\n\n## Creates (declare exactly these in the surface)\n- `buchungen`: visitor fields `termin`, `vorname`, `nachname`, `geburtsdatum`, `telefon`, `email`, `hat_verordnung`, `verordnung_datei`, `krankenkasse`, `beschwerden`; preset_fields {\"buchungsstatus\": \"angefragt\"}\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "termin-vergeben",
+      "purpose": "Wenn eine Buchung eingeht, setzt das Werkzeug den gebuchten Termin (Feld Termin der Buchung) auf Vergeben. So ist er auf der Webseite nicht mehr buchbar. Bei einer Absage gibt der Ablauf Buchung bestätigen oder absagen den Termin wieder frei."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Buchungen als Liste ansehen, suchen und filtern",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Buchungen bestätigen oder absagen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Buchungen pro Therapeutin zählen",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "buchungen": {
+      "buchungsstatus": "intent:buchung-bestaetigen-oder-absagen"
+    },
+    "freie_termine": {
+      "status": "tool:termin-vergeben",
+      "therapeutin": "intent:freie-termine-anlegen",
+      "termin_beginn": "intent:freie-termine-anlegen",
+      "dauer": "intent:freie-termine-anlegen",
+      "behandlungsart": "intent:freie-termine-anlegen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Kalender der Buchungen pro Therapeutin nach Datum",
+      "Offene Buchungsanfragen (angefragt) zum Bestätigen oder Absagen",
+      "Noch freie Termine der kommenden Woche"
+    ],
+    "hints": [
+      "Buchungen über den Termin der jeweiligen Therapeutin zuordnen und nach Datum sortieren",
+      "Abgesagte Buchungen sollen ihren Termin wieder freigeben"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "pages": {
+    "en": {
+      "Alle Therapeutinnen": "All therapists",
+      "Alles bestätigt — nächster freier Termin: {0} ({1}).": "All confirmed — next available appointment: {0} ({1}).",
+      "Angefragt": "Requested",
+      "Freie Termine anlegen": "Create available appointments",
+      "Heute": "Today",
+      "Heute kommen {0}.": "Today's patients: {0}.",
+      "Keine freien Termine in der kommenden Woche.": "No available appointments next week.",
+      "Keine offenen Anfragen — alles bearbeitet.": "No pending requests — all processed.",
+      "Keine offenen Anfragen — lege neue freie Termine an, damit Patienten buchen können.": "No pending requests — create new available appointments so patients can book.",
+      "Noch frei in den nächsten 7 Tagen": "Still available in the next 7 days",
+      "Offene Anfragen": "Pending requests",
+      "Offene Buchungsanfragen": "Pending booking requests",
+      "Prüfen": "Review",
+      "Prüfen: bestätigen oder absagen": "Review: confirm or decline",
+      "{0} wartet auf deine Bestätigung — {1} offen.": "{0} awaiting your confirmation — {1} pending."
+    }
+  },
+  "v": 1
+}

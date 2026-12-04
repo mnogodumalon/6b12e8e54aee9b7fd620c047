@@ -1,0 +1,22 @@
+{
+  "entities": {
+    "Freie Termine": {
+      "placeholders_set": 1,
+      "defaults_keys": [
+        "termin_beginn",
+        "dauer",
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da es nur einen Startzeitpunkt und keine numerischen Felder oder Preise gibt."
+    },
+    "Buchungen": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "buchungsstatus"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da das Formular keine numerischen Felder oder Datumspaare enthält und nur Buchungsdaten erfasst."
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "FreieTermineDialog.tsx": {
+    "termin_beginn": "Wann beginnt der Termin?"
+  },
+  "BuchungenDialog.tsx": {
+    "termin": "Welcher Termin?",
+    "vorname": "z. B. Anna",
+    "nachname": "z. B. Müller",
+    "geburtsdatum": "Wann wurden Sie geboren?",
+    "email": "z. B. anna@beispiel.de",
+    "beschwerden": "Was bereitet Ihnen Beschwerden?"
+  }
+}

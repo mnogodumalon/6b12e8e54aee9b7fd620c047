@@ -1,0 +1,7 @@
+Physiotherapie-Praxis mit drei Therapeutinnen. Wir wollen Neupatienten die Möglichkeit geben, online einen ersten Termin zu buchen.
+
+Wir legen jede Woche freie Termine an: Therapeutin, Datum, Uhrzeit, Dauer (30 oder 60 Minuten) und Behandlungsart (Krankengymnastik, Manuelle Therapie, Lymphdrainage). Auf der Webseite sieht man die freien Termine nach Tag gruppiert und kann nach Behandlungsart auswählen. Ein Termin, den schon jemand genommen hat, darf nicht mehr buchbar sein.
+
+Beim Buchen gibt der Patient Vorname, Nachname, Geburtsdatum, Telefon, E-Mail und an, ob er eine ärztliche Verordnung hat. Wenn ja, soll er ein Foto oder PDF der Verordnung hochladen und die Krankenkasse angeben (gesetzlich, privat, Selbstzahler). Wenn nein, wird er darauf hingewiesen, dass es dann eine Selbstzahler-Behandlung ist. Kurz beschreiben, worum es geht (Beschwerden), ist Pflicht.
+
+Intern sehen wir die Buchungen pro Therapeutin im Kalender und können sie bestätigen oder absagen.
